@@ -40,6 +40,7 @@ public:
     std::size_t GetCursorLine();
     std::size_t GetCursorColumn();
 
+    std::string fileName;
     std::string filePath;
     bool isFileLoaded;
 

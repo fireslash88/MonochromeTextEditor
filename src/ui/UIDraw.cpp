@@ -44,7 +44,7 @@ void UIDraw::DrawFileTabs(EditorConfig& config, TextBuffer& text, Font font) {
     int scrollTab=0;
     int active=0;
     float dynamicWidth = MeasureTextEx(font,fileDialogState.fileNameText,config.fontSize,config.spacing).x;
-    GuiTabBar({TabsAnchor.x+8,TabsAnchor.y+4,100,24},fileDialogState.fileNameText,&scrollTab,&active);
+    GuiTabBar({TabsAnchor.x+8,TabsAnchor.y+4,100,24},text.fileName.c_str(),&scrollTab,&active);
 }
 
 void UIDraw::DrawCodePanel() {
@@ -150,7 +150,18 @@ void UIDraw::DrawRenameFileWindow(EditorConfig &config, TextBuffer &text, Font f
 
         if (GuiButton({RenameFileAnchor.x+30,RenameFileAnchor.y+150,100,20},"Rename")) {
             renameFileDialogState=!renameFileDialogState;
-            FileRename(text.filePath.c_str(),newFileName);
+
+            std::string oldPath = text.filePath;
+            size_t lastSeparator = oldPath.find_last_of("/\\");
+
+            std::string directory;
+            directory = oldPath.substr(0, lastSeparator+1);
+
+            std::string newPath = directory + newFileName;
+
+            FileRename(text.filePath.c_str(),newPath.c_str());
+            text.filePath = newPath;
+            text.fileName = newFileName;
 
             focusedWindow = TextPanel;
 
@@ -168,6 +179,7 @@ void UIDraw::DrawWindowFileDialog(TextBuffer& text) {
 
     if (fileDialogState.SelectFilePressed) {
         text.filePath = TextFormat("%s" PATH_SEPERATOR "%s",fileDialogState.dirPathText,fileDialogState.fileNameText);
+        text.fileName = fileDialogState.fileNameText;
     }else {
         fileDialogState.SelectFilePressed=false;
     }
